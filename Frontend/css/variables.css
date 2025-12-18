@@ -10,33 +10,33 @@
        =========================================== */
     
     /* Primary Accent - Sunset Orange */
-    --color-accent: #E07850;
-    --color-accent-hover: #D06840;
-    --color-accent-light: #F09070;
-    --color-accent-dark: #C05830;
-    --color-accent-muted: rgba(224, 120, 80, 0.15);
+    --color-accent: #E8752F;
+    --color-accent-hover: #D66525;
+    --color-accent-light: #F09050;
+    --color-accent-dark: #C06020;
+    --color-accent-muted: rgba(232, 117, 47, 0.15);
     
     /* Background Colors - Dark Theme */
-    --bg-primary: #0D0D0D;
-    --bg-secondary: #161616;
-    --bg-tertiary: #1E1E1E;
-    --bg-card: #1A1A1A;
-    --bg-card-hover: #222222;
-    --bg-input: #1E1E1E;
-    --bg-input-focus: #252525;
+    --bg-primary: #0f1419;
+    --bg-secondary: #151b23;
+    --bg-tertiary: #1c242e;
+    --bg-card: #1a2129;
+    --bg-card-hover: #212a34;
+    --bg-input: #1c242e;
+    --bg-input-focus: #232c38;
     
     /* Text Colors */
-    --text-primary: #F0F0F0;
-    --text-secondary: #A8A8A8;
-    --text-tertiary: #707070;
-    --text-muted: #505050;
-    --text-inverse: #0D0D0D;
+    --text-primary: #E8ECEF;
+    --text-secondary: #8B9AAB;
+    --text-tertiary: #5C6F82;
+    --text-muted: #3D4E5C;
+    --text-inverse: #0f1419;
     --text-accent: var(--color-accent);
     
     /* Border Colors */
-    --border-primary: #2A2A2A;
-    --border-secondary: #333333;
-    --border-light: #404040;
+    --border-primary: #252d38;
+    --border-secondary: #2e3844;
+    --border-light: #3a4654;
     --border-accent: var(--color-accent);
     
     /* Status Colors */

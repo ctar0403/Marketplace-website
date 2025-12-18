@@ -44,12 +44,13 @@ class Auth {
         try {
             $this->pdo->beginTransaction();
             
-            // Insert user
+            // Insert user - auto-verify in development mode
+            $emailVerified = (ENVIRONMENT === 'development') ? 1 : 0;
             $stmt = $this->pdo->prepare("
-                INSERT INTO users (email, password_hash, verification_token, verification_expires)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO users (email, password_hash, email_verified, verification_token, verification_expires)
+                VALUES (?, ?, ?, ?, ?)
             ");
-            $stmt->execute([$email, $passwordHash, $verificationToken, $verificationExpires]);
+            $stmt->execute([$email, $passwordHash, $emailVerified, $verificationToken, $verificationExpires]);
             $userId = $this->pdo->lastInsertId();
             
             // Create empty profile
@@ -58,12 +59,18 @@ class Auth {
             
             $this->pdo->commit();
             
-            // Send verification email
-            $this->sendVerificationEmail($email, $verificationToken);
+            // Send verification email (skip in development)
+            if (ENVIRONMENT !== 'development') {
+                $this->sendVerificationEmail($email, $verificationToken);
+            }
+            
+            $message = (ENVIRONMENT === 'development') 
+                ? 'Registration successful! You can now sign in.' 
+                : 'Registration successful. Please check your email to verify your account.';
             
             return [
                 'success' => true,
-                'message' => 'Registration successful. Please check your email to verify your account.',
+                'message' => $message,
                 'user_id' => $userId
             ];
             
@@ -106,7 +113,8 @@ class Auth {
             return ['success' => false, 'message' => 'Your account is currently suspended.'];
         }
         
-        if (!$user['email_verified']) {
+        // In development mode, skip email verification requirement
+        if (!$user['email_verified'] && ENVIRONMENT !== 'development') {
             return ['success' => false, 'message' => 'Please verify your email before logging in.', 'needs_verification' => true];
         }
         

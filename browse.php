@@ -6,6 +6,14 @@
 
 require_once __DIR__ . '/Backend/config/config.php';
 
+// Require login to access browse page
+$auth = new Auth();
+if (!$auth->isLoggedIn()) {
+    $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'];
+    Helpers::setFlash('info', 'Please sign in to browse listings.');
+    Helpers::redirect('/login.php');
+}
+
 $pageTitle = 'Browse Listings - ' . SITE_NAME;
 $pageDescription = 'Browse local classifieds and find great deals near you';
 
@@ -94,29 +102,36 @@ include __DIR__ . '/Frontend/templates/header.php';
 
 <div class="container">
     <!-- Search Bar -->
-    <div class="search-bar mb-8">
-        <form action="<?= BASE_PATH ?>/browse.php" method="GET" class="flex gap-3" style="flex-wrap: wrap; width: 100%;">
-            <input 
-                type="text" 
-                name="q" 
-                class="form-input" 
-                placeholder="What are you looking for?" 
-                value="<?= htmlspecialchars($keyword) ?>"
-                style="flex: 2; min-width: 200px;"
-            >
-            <input 
-                type="text" 
-                name="city" 
-                class="form-input" 
-                placeholder="City or location" 
-                value="<?= htmlspecialchars($city) ?>"
-                style="flex: 1; min-width: 150px;"
-            >
-            <button type="submit" class="btn btn-primary">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <div class="search-container mb-8">
+        <form action="<?= BASE_PATH ?>/browse.php" method="GET" class="search-form">
+            <div class="search-input-group">
+                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
+                <input 
+                    type="text" 
+                    name="q" 
+                    class="search-input" 
+                    placeholder="Search..." 
+                    value="<?= htmlspecialchars($keyword) ?>"
+                >
+            </div>
+            <div class="search-divider"></div>
+            <div class="search-input-group">
+                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <input 
+                    type="text" 
+                    name="city" 
+                    class="search-input" 
+                    placeholder="Location" 
+                    value="<?= htmlspecialchars($city) ?>"
+                >
+            </div>
+            <button type="submit" class="btn btn-primary search-btn">
                 Search
             </button>
         </form>
@@ -126,7 +141,12 @@ include __DIR__ . '/Frontend/templates/header.php';
         <!-- Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-section">
-                <h3 class="sidebar-title">Categories</h3>
+                <h3 class="sidebar-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                    </svg>
+                    Categories
+                </h3>
                 <nav class="sidebar-nav">
                     <a href="<?= BASE_PATH ?>/browse.php" class="sidebar-link <?= !$categorySlug ? 'active' : '' ?>">
                         All Categories
@@ -135,7 +155,6 @@ include __DIR__ . '/Frontend/templates/header.php';
                         <a href="<?= BASE_PATH ?>/browse.php?category=<?= htmlspecialchars($cat['slug']) ?>" 
                            class="sidebar-link <?= $categorySlug === $cat['slug'] ? 'active' : '' ?>">
                             <?= htmlspecialchars($cat['name']) ?>
-                            <span class="text-muted text-sm">(<?= $cat['listing_count'] ?>)</span>
                         </a>
                     <?php endforeach; ?>
                 </nav>
@@ -181,16 +200,12 @@ include __DIR__ . '/Frontend/templates/header.php';
         <!-- Main Content -->
         <div class="main-listings">
             <!-- Results Header -->
-            <div class="flex justify-between items-center mb-6">
-                <h2 class="text-xl font-semibold m-0">
+            <div class="results-header mb-6">
+                <h2 class="results-count">
+                    <span class="count-number"><?= $totalListings ?></span> Results
                     <?php if ($keyword): ?>
-                        Results for "<?= htmlspecialchars($keyword) ?>"
-                    <?php elseif ($categorySlug): ?>
-                        <?= htmlspecialchars(ucwords(str_replace('-', ' ', $categorySlug))) ?>
-                    <?php else: ?>
-                        All Listings
+                        <span class="results-for">for "<?= htmlspecialchars($keyword) ?>"</span>
                     <?php endif; ?>
-                    <span class="text-secondary font-normal text-base">(<?= $totalListings ?> found)</span>
                 </h2>
             </div>
             

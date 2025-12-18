@@ -6,6 +6,14 @@
 
 require_once __DIR__ . '/Backend/config/config.php';
 
+// Require login to access categories page
+$auth = new Auth();
+if (!$auth->isLoggedIn()) {
+    $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'];
+    Helpers::setFlash('info', 'Please sign in to browse categories.');
+    Helpers::redirect('/login.php');
+}
+
 $pageTitle = 'Categories - ' . SITE_NAME;
 $pageDescription = 'Browse all categories on Marketplace';
 

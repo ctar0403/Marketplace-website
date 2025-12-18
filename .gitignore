@@ -1,0 +1,57 @@
+# Marketplace - Git Ignore Configuration
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+error_log
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE/Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# Uploaded files (keep structure, ignore content)
+uploads/*
+!uploads/.gitkeep
+!uploads/listings/.gitkeep
+!uploads/profiles/.gitkeep
+
+# Cache files
+*.cache
+cache/
+
+# Compiled files
+*.compiled.php
+
+# Backup files
+*.bak
+*.backup
+
+# Node modules (if any)
+node_modules/
+
+# Vendor directory (if using Composer)
+vendor/
+
+# Sensitive config overrides
+Backend/config/local.php
+

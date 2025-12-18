@@ -1,0 +1,49 @@
+/**
+ * Main CSS Entry Point - Marketplace
+ * Imports all CSS modules
+ * Kijiji-style Classifieds Platform
+ */
+
+/* Google Fonts - Using display=swap for better performance */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@400;500;600;700&display=swap');
+
+/* CSS Modules */
+@import 'variables.css';
+@import 'base.css';
+@import 'components.css';
+@import 'layout.css';
+@import 'landing.css';
+
+/* ===========================================
+   RESPONSIVE UTILITIES
+   =========================================== */
+
+@media (max-width: 640px) {
+    .hide-mobile { display: none !important; }
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+    .hide-tablet { display: none !important; }
+}
+
+@media (min-width: 1024px) {
+    .hide-desktop { display: none !important; }
+}
+
+/* Only show on specific breakpoints */
+.show-mobile { display: none !important; }
+.show-tablet { display: none !important; }
+.show-desktop { display: none !important; }
+
+@media (max-width: 640px) {
+    .show-mobile { display: block !important; }
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+    .show-tablet { display: block !important; }
+}
+
+@media (min-width: 1024px) {
+    .show-desktop { display: block !important; }
+}
+

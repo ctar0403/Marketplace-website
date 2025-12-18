@@ -1,0 +1,198 @@
+# Marketplace - Apache Configuration
+# Kijiji-style Classifieds Platform
+
+# Enable Rewrite Engine
+RewriteEngine On
+
+# Set base directory (update this if project is in a subdirectory)
+RewriteBase /Marketplace/
+
+# ==================================================
+# SECURITY HEADERS
+# ==================================================
+
+<IfModule mod_headers.c>
+    # Prevent clickjacking
+    Header always set X-Frame-Options "SAMEORIGIN"
+    
+    # Prevent MIME-type sniffing
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # Enable XSS protection
+    Header always set X-XSS-Protection "1; mode=block"
+    
+    # Referrer policy
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    
+    # Content Security Policy
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; frame-ancestors 'self';"
+    
+    # Remove server signature
+    Header unset Server
+    Header always unset X-Powered-By
+</IfModule>
+
+# ==================================================
+# PREVENT DIRECTORY LISTING
+# ==================================================
+
+Options -Indexes
+Options +FollowSymLinks
+
+# ==================================================
+# PROTECT SENSITIVE DIRECTORIES
+# ==================================================
+
+# Protect Backend directory
+<IfModule mod_rewrite.c>
+    RewriteRule ^Backend/(config|classes|database|models) - [F,L]
+</IfModule>
+
+# Deny access to .sql files
+<FilesMatch "\.(sql|log)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Protect .htaccess file itself
+<Files .htaccess>
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# ==================================================
+# COMPRESSION
+# ==================================================
+
+<IfModule mod_deflate.c>
+    # Compress HTML, CSS, JavaScript, Text, XML and fonts
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE font/opentype
+    AddOutputFilterByType DEFLATE font/woff
+    AddOutputFilterByType DEFLATE font/woff2
+    AddOutputFilterByType DEFLATE image/svg+xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/xml
+</IfModule>
+
+# ==================================================
+# BROWSER CACHING
+# ==================================================
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    
+    # Default expiration: 1 month
+    ExpiresDefault "access plus 1 month"
+    
+    # HTML
+    ExpiresByType text/html "access plus 0 seconds"
+    
+    # CSS
+    ExpiresByType text/css "access plus 1 year"
+    
+    # JavaScript
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    
+    # Images
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    
+    # Fonts
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+</IfModule>
+
+# ==================================================
+# ERROR DOCUMENTS
+# ==================================================
+
+ErrorDocument 400 /Marketplace/error.php?code=400
+ErrorDocument 401 /Marketplace/error.php?code=401
+ErrorDocument 403 /Marketplace/error.php?code=403
+ErrorDocument 404 /Marketplace/error.php?code=404
+ErrorDocument 500 /Marketplace/error.php?code=500
+
+# ==================================================
+# URL REWRITING RULES
+# ==================================================
+
+<IfModule mod_rewrite.c>
+    # Redirect to HTTPS (uncomment in production)
+    # RewriteCond %{HTTPS} off
+    # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    
+    # Remove trailing slashes
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.+)/$ /$1 [R=301,L]
+    
+    # Pretty URLs for listings
+    RewriteRule ^listing/([0-9]+)/?$ listing.php?id=$1 [L,QSA]
+    RewriteRule ^listing/([0-9]+)/([a-z0-9-]+)/?$ listing.php?id=$1 [L,QSA]
+    
+    # Pretty URLs for categories
+    RewriteRule ^category/([a-z0-9-]+)/?$ browse.php?category=$1 [L,QSA]
+    RewriteRule ^category/([a-z0-9-]+)/([a-z0-9-]+)/?$ browse.php?category=$2 [L,QSA]
+    
+    # Pretty URLs for user profiles
+    RewriteRule ^user/([0-9]+)/?$ profile.php?id=$1 [L,QSA]
+    
+    # Static pages
+    RewriteRule ^terms/?$ pages/terms.php [L]
+    RewriteRule ^privacy/?$ pages/privacy.php [L]
+    RewriteRule ^help/?$ pages/help.php [L]
+    RewriteRule ^safety/?$ pages/safety.php [L]
+    RewriteRule ^contact/?$ pages/contact.php [L]
+    
+    # Admin panel
+    RewriteRule ^admin/?$ admin/index.php [L]
+    RewriteRule ^admin/([a-z-]+)/?$ admin/$1.php [L]
+</IfModule>
+
+# ==================================================
+# PHP SETTINGS
+# ==================================================
+
+<IfModule mod_php.c>
+    # Maximum upload size
+    php_value upload_max_filesize 10M
+    php_value post_max_size 12M
+    
+    # Memory limit
+    php_value memory_limit 128M
+    
+    # Session settings
+    php_value session.cookie_httponly 1
+    php_value session.use_only_cookies 1
+    php_value session.cookie_secure 0
+    
+    # Disable display errors in production
+    # php_flag display_errors Off
+    # php_flag log_errors On
+</IfModule>
+
+# ==================================================
+# MIME TYPES
+# ==================================================
+
+<IfModule mod_mime.c>
+    AddType application/javascript js
+    AddType text/css css
+    AddType image/svg+xml svg svgz
+    AddType image/webp webp
+    AddType font/woff woff
+    AddType font/woff2 woff2
+</IfModule>
